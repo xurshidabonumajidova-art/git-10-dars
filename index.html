@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title data-id="th-modified">Sen uchun sovg'a 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Comfortaa:wght@500;700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Sen uchun sovg'a 💌" data-id="th-modified" ><meta name="description" content="priglashenie" data-id="th-modified" ><meta property="og:description" content="priglashenie" data-id="th-modified" ><meta property="og:image" content="https://tiiny.host/assets/logo-purple-bg.png" data-id="th-modified" ><meta property="og:image:width" content="1501" data-id="th-modified" ><meta property="og:image:height" content="1501" data-id="th-modified" ><meta property="og:image:type" content="image/png" data-id="th-modified" ><meta property="og:url" content="https://lime-janot-6.tiiny.site/" data-id="th-modified" ><meta property="og:type" content="website" data-id="th-modified" ><script defer data-domain="lime-janot-6.tiiny.site" src="https://analytics.tiiny.site/js/plausible.js"></script></head>
+<body>
+<div id="ambient"></div>
+<div id="toast"></div>
+<div class="stage">
+  <div class="progress" id="progress"></div>
+  <div class="card" id="card"></div>
+</div>
+<script>
+/* ============================================================
+   SOZLAMALAR — o'zingga moslab o'zgartir (ismlar, sana, film)
+   ============================================================ */
+const CONFIG = {
+  herName: "Durdona 💖",
+  myName:  "Sevgiling Jahongir 💖",
+  place:   "Bog` va Kino 🎡🎞️",
+  movie:   "Zootopia 2",
+  date:    "Shanba, 27-iyun",
+  time:    "17:00",
+};
+
+const SCREENS = [
+  {
+    type:"intro",
+    hand:"sen uchun, "+CONFIG.herName+" 💌",
+    title:"Kichkina kviz —<br>katta sir bilan",
+    sub:"Bir nechta savolga javob ber… lekin ehtiyot bo'l — ba'zi tugmalar injiq 😏",
+    cta:"Boshladik ✨"
+  },
+  {
+    q:"Shanba kuni vaqting bormi?",
+    options:[
+      {t:"Ha, albatta bor 💘", ok:true},
+      {t:"Band bo'lishim mumkin 😴", ok:false},
+      {t:"Hmm, bilmadim 🤔", ok:false},
+    ]
+  },
+  {
+    q:"Birga qayerga boramiz?",
+    options:[
+      {t:CONFIG.place+" 🏰", ok:true},
+      {t:"Shoppinga  🛍️", ok:false},
+      {t:"Hech qayerga, dangasalik 🛋️", ok:false},
+    ]
+  },
+  {
+    q:"Nima ko'ramiz?",
+    options:[
+      {t:CONFIG.movie+" 🎬", ok:true},
+      {t:"Qo'rqinchli film 👻", ok:false},
+      {t:"Turkcha film 🎬", ok:false},
+    ]
+  },
+  {
+    q:"Bu kuning men bilan o'tkazasanmi?",
+    options:[
+      {t:"Ha, albatta ❤️", ok:true},
+      {t:"O'ylab ko'rishim kerak 🤔", ok:false},
+    ]
+  },
+];
+
+const TOASTS = [
+  "Yo'q-yo'q 🙈","Bu tugma uyatchan 😳","Bugun bo'lmaydi 😏",
+  "Faqat to'g'ri javob ❤️","Yo'q endi 😤","Jiddiymi? 😅","Boshqasini bos 💕"
+];
+
+const card = document.getElementById('card');
+const progressEl = document.getElementById('progress');
+let step = 0;
+
+function buildProgress(){
+  progressEl.innerHTML='';
+  for(let i=1;i<SCREENS.length;i++){
+    const d=document.createElement('span');
+    d.className='dot';d.textContent='♡';
+    progressEl.appendChild(d);
+  }
+}
+function updateProgress(){
+  [...progressEl.children].forEach((d,i)=>{
+    if(i < step){d.classList.add('on');d.textContent='♥';}
+    else {d.classList.remove('on');d.textContent='♡';}
+  });
+}
+function render(){
+  const s = SCREENS[step];
+  card.innerHTML='';
+  const wrap=document.createElement('div');
+  wrap.className='screen';
+  if(s.type==="intro"){
+    wrap.innerHTML=`
+      <div class="hand">${s.hand}</div>
+      <h1>${s.title}</h1>
+      <p class="sub">${s.sub}</p>
+      <div class="options"><button class="btn btn-primary" id="go">${s.cta}</button></div>`;
+    wrap.querySelector('#go').addEventListener('click',()=>next());
+  } else {
+    const opts = s.options.map((o)=>{
+      if(o.ok) return `<button class="btn btn-primary" data-ok="1">${o.t}</button>`;
+      return `<button class="btn btn-shy" data-ok="0">${o.t}</button>`;
+    }).join('');
+    wrap.innerHTML=`<p class="q">${s.q}</p><div class="options">${opts}</div>`;
+    wrap.querySelectorAll('.btn').forEach(b=>{
+      if(b.dataset.ok==="1") b.addEventListener('click',()=>next());
+      else bindShy(b);
+    });
+  }
+  card.appendChild(wrap);
+  updateProgress();
+}
+function bindShy(btn){
+  let count=0;
+  const dodge=(e)=>{
+    if(e){e.preventDefault();}
+    count++;
+    const dx=(Math.random()*180-90);
+    const dy=(Math.random()*120-60);
+    btn.style.transform=`translate(${dx}px,${dy}px)`;
+    btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');
+    toast(TOASTS[Math.floor(Math.random()*TOASTS.length)]);
+    if(count>=3){
+      btn.style.opacity='.25';
+      btn.textContent=btn.textContent.replace(/.$/,'')+' 🚫';
+    }
+  };
+  btn.addEventListener('pointerdown',dodge);
+  btn.addEventListener('pointerenter',()=>{ if(window.matchMedia('(hover:hover)').matches) dodge(); });
+  btn.addEventListener('click',(e)=>{e.preventDefault();});
+}
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1400);
+}
+function next(){
+  const cur=card.firstElementChild;
+  cur.classList.add('leaving');
+  heartPop();
+  setTimeout(()=>{
+    step++;
+    if(step>=SCREENS.length){reveal();}
+    else render();
+  },300);
+}
+function reveal(){
+  updateProgress();
+  card.innerHTML=`
+    <div class="screen">
+      <div class="reveal-hand">to'g'ri tanlading 💕</div>
+      <div class="reveal-title">Bu — uchrashuv!</div>
+      <div class="ticket">
+        <div class="ticket-top">
+          <div class="ticket-emoji">🎬</div>
+          <div class="ticket-brand">${CONFIG.place}<small>ikki kishilik chipta</small></div>
+        </div>
+        <div class="ticket-rows">
+          <div class="row"><span class="lab">Seans</span><span class="val big">Zootopia 2</span></div>
+          <div class="row"><span class="lab">Qachon</span><span class="val">Shanba, 27-iyun</span></div>
+          <div class="row"><span class="lab">Vaqt</span><span class="val">Soat 17:00</span></div>
+          <div class="row"><span class="lab">Joy</span><span class="val">yonimda ❤️</span></div>
+        </div>
+      </div>
+      <div class="note">Chiroyli bo'lib tayyorlan,<br>qolganini o'zim hal qilaman 💖<br><span style="font-size:17px;opacity:.85">Seni taklif qilyapti — ${CONFIG.myName}</span></div>
+      <button class="replay" id="replay">yana bir bor o'tish</button>
+    </div>`;
+  card.querySelector('#replay').addEventListener('click',()=>{step=0;render();});
+  bigConfetti();
+}
+function heartPop(){
+  for(let i=0;i<6;i++){
+    const p=document.createElement('div');
+    p.className='confetti';p.textContent='❤️';
+    document.body.appendChild(p);
+    flyParticle(p,260);
+  }
+}
+function bigConfetti(){
+  const set=['❤️','💕','💖','✨','🌸','💗','💞'];
+  for(let i=0;i<46;i++){
+    const p=document.createElement('div');
+    p.className='confetti';p.textContent=set[Math.floor(Math.random()*set.length)];
+    p.style.fontSize=(16+Math.random()*16)+'px';
+    document.body.appendChild(p);
+    flyParticle(p,700);
+  }
+}
+function flyParticle(p,spread){
+  const ang=Math.random()*Math.PI*2;
+  const dist=spread*(0.3+Math.random()*0.7);
+  const dx=Math.cos(ang)*dist;
+  const dy=Math.sin(ang)*dist - 120;
+  p.animate([
+    {transform:'translate(-50%,-50%) scale(.4)',opacity:1},
+    {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1) rotate(${Math.random()*360}deg)`,opacity:0}
+  ],{duration:1100+Math.random()*700,easing:'cubic-bezier(.1,.7,.3,1)'});
+  setTimeout(()=>p.remove(),1900);
+}
+function spawnFloaty(){
+  const set=['🤍','💗','💕','✨','🌸'];
+  const f=document.createElement('div');
+  f.className='floaty';
+  f.textContent=set[Math.floor(Math.random()*set.length)];
+  f.style.left=Math.random()*100+'%';
+  f.style.fontSize=(14+Math.random()*16)+'px';
+  f.style.animationDuration=(7+Math.random()*7)+'s';
+  document.getElementById('ambient').appendChild(f);
+  setTimeout(()=>f.remove(),15000);
+}
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  setInterval(spawnFloaty,650);
+}
+buildProgress();
+render();
+</script>
+</body>
+</html>
